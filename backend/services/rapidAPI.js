@@ -16,7 +16,7 @@ const config = {
 };
 
 const footballAPI = {
-    // Get live football matches
+    // Fetch the live football matches happening right now
     getLiveMatches: async () => {
         try {
             const response = await axios.get(
@@ -30,7 +30,7 @@ const footballAPI = {
         }
     },
 
-    // Get today's matches
+    // What's happening in football today?
     getTodayMatches: async () => {
         try {
             const today = new Date().toISOString().split('T')[0];
@@ -45,7 +45,7 @@ const footballAPI = {
         }
     },
 
-    // Get upcoming matches for a league
+    // Show me the upcoming matches for this league
     getUpcomingMatches: async (leagueId = 39, days = 7) => {
         try {
             const today = new Date();
@@ -63,7 +63,7 @@ const footballAPI = {
         }
     },
 
-    // Get finished matches
+    // Find all the matches that are already done
     getFinishedMatches: async (leagueId = 39, days = 30) => {
         try {
             const today = new Date();
@@ -80,7 +80,7 @@ const footballAPI = {
         }
     },
 
-    // Get league standings
+    // Let's see the current standings in the league
     getStandings: async (leagueId = 39) => {
         try {
             const response = await axios.get(
@@ -94,7 +94,7 @@ const footballAPI = {
         }
     },
 
-    // Get match statistics
+    // Dive into the match stats - numbers are fun!
     getMatchStats: async (fixtureId) => {
         try {
             const response = await axios.get(

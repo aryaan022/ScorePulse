@@ -34,18 +34,18 @@ app.use(cors({
 const PORT = process.env.PORT || 5000;
 const MONGO_URL = process.env.MONGO_URL; 
 
-// WebSocket connection handling
+// Hey! A new user just connected - let's welcome them
 io.on('connection', (socket) => {
-    console.log('New client connected:', socket.id);
+    console.log('🎉 New friend just joined:', socket.id);
 
     socket.on('join_event', (eventId) => {
         socket.join(`event_${eventId}`);
-        console.log(`Client ${socket.id} joined event ${eventId}`);
+        console.log(`👋 User ${socket.id} jumped into the action for event ${eventId}`);
     });
 
     socket.on('leave_event', (eventId) => {
         socket.leave(`event_${eventId}`);
-        console.log(`Client ${socket.id} left event ${eventId}`);
+        console.log(`👋 User ${socket.id} stepped away from event ${eventId}`);
     });
 
     socket.on('disconnect', () => {
@@ -53,14 +53,14 @@ io.on('connection', (socket) => {
     });
 });
 
-// Make io accessible to routes
+// Share the WebSocket magic with our routes so they can broadcast to users
 app.set('io', io);
 
 mongoose.connect(MONGO_URL)
   .then(() => {
       console.log("Connected to MongoDB");
       
-      // Start live game sync service
+      // Fire up the live game sync - let's get that real data flowing!
       startLiveSync();
       
       server.listen(PORT, () => {

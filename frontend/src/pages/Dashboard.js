@@ -20,13 +20,14 @@ const Dashboard = () => {
     console.log('🚀 Dashboard mounted, initializing...');
     initSocket();
     
-    // Fetch events immediately
+    // Grab the latest events right when we load
     (async () => {
       try {
         setLoading(true);
         const response = await eventAPI.getAllEvents({});
         console.log('✅ Initial events loaded:', response.data.events?.length || 0);
-        setEvents(response.data.events || []);
+        const filteredEvents = (response.data.events || []).filter(event => event !== null);
+        setEvents(filteredEvents);;
       } catch (error) {
         console.error('❌ Failed to load initial events:', error);
         setEvents([]);
@@ -35,18 +36,19 @@ const Dashboard = () => {
       }
     })();
 
-    // Fetch followed events
+    // Get all the events this user is following
     (async () => {
       try {
         const response = await eventAPI.getUserFollowedEvents();
-        setFollowedEvents(response.data.events || []);
+        const filteredEvents = (response.data.events || []).filter(event => event !== null);
+        setFollowedEvents(filteredEvents);
       } catch (error) {
         console.error('Failed to load followed events:', error);
         setFollowedEvents([]);
       }
     })();
 
-    // Listen for new events
+    // Stay tuned for new events coming in real-time
     const handleNewEvent = (newEvent) => {
       setEvents(prev => [newEvent, ...prev]);
       if (activeTab === 'all') {
@@ -61,7 +63,7 @@ const Dashboard = () => {
     };
   }, []);
 
-  // Apply filters when they change
+  // Update the display whenever the user changes filters
   useEffect(() => {
     if (sportFilter || statusFilter) {
       handleFilterChange();
@@ -78,7 +80,8 @@ const Dashboard = () => {
       console.log('📡 Fetching events with filters:', filters);
       const response = await eventAPI.getAllEvents(filters);
       console.log('✅ Received events:', response.data.events?.length || 0);
-      setEvents(response.data.events || []);
+      const filteredEvents = (response.data.events || []).filter(event => event !== null);
+      setEvents(filteredEvents);
     } catch (error) {
       console.error('❌ Error fetching events:', error);
       toast.error('Failed to fetch events');
@@ -91,7 +94,8 @@ const Dashboard = () => {
   const fetchFollowedEvents = async () => {
     try {
       const response = await eventAPI.getUserFollowedEvents();
-      setFollowedEvents(response.data.events);
+      const filteredEvents = (response.data.events || []).filter(event => event !== null);
+      setFollowedEvents(filteredEvents);
     } catch (error) {
       console.error('Error fetching followed events:', error);
     }
@@ -208,9 +212,9 @@ const Dashboard = () => {
               <div className="h-12 w-12 rounded-full border-4 border-blue-500 border-t-transparent"></div>
             </div>
           </div>
-        ) : displayedEvents.length > 0 ? (
+        ) : displayedEvents && displayedEvents.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {displayedEvents.map(event => (
+            {displayedEvents.filter(event => event !== null).map(event => (
               <EventCard
                 key={event._id}
                 event={event}

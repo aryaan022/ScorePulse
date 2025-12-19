@@ -3,7 +3,7 @@ const router = express.Router();
 const User = require('../models/user');
 const Authmiddleware = require('../middleware/auth');
 
-// Add event to favorites
+// Let users save their favorite events
 router.post('/favorites/add/:eventId', Authmiddleware, async (req, res) => {
     try {
         const { eventId } = req.params;
@@ -21,7 +21,7 @@ router.post('/favorites/add/:eventId', Authmiddleware, async (req, res) => {
     }
 });
 
-// Remove event from favorites
+// Time to unfavorite an event
 router.post('/favorites/remove/:eventId', Authmiddleware, async (req, res) => {
     try {
         const { eventId } = req.params;
@@ -39,7 +39,7 @@ router.post('/favorites/remove/:eventId', Authmiddleware, async (req, res) => {
     }
 });
 
-// Get user favorites
+// Show the user their favorite events
 router.get('/favorites', Authmiddleware, async (req, res) => {
     try {
         const userId = req.user.id;
@@ -54,7 +54,7 @@ router.get('/favorites', Authmiddleware, async (req, res) => {
     }
 });
 
-// Add favorite team
+// Let users mark their favorite teams
 router.post('/teams/favorite/:team', Authmiddleware, async (req, res) => {
     try {
         const { team } = req.params;
@@ -72,7 +72,7 @@ router.post('/teams/favorite/:team', Authmiddleware, async (req, res) => {
     }
 });
 
-// Get user favorite teams
+// Show all the teams this user is rooting for
 router.get('/teams/favorites', Authmiddleware, async (req, res) => {
     try {
         const userId = req.user.id;

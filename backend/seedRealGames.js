@@ -5,9 +5,9 @@ require('dotenv').config();
 
 const MONGO_URL = process.env.MONGO_URL;
 
-// Real historical games data from 2023 NBA Summer League (Basketball)
+// Here are some real basketball games from the 2023 NBA Summer League
 const realBasketballGames = [
-  // Completed games from 2023 NBA Summer League
+  // Games that already happened - the classics!
   {
     apiGameId: 353441,
     eventName: "Washington Wizards vs Miami Heat",
@@ -64,7 +64,7 @@ const realBasketballGames = [
     description: "NBA Summer League 2023 - Season 2023"
   },
   
-  // Upcoming games (simulated for demonstration)
+  // Exciting matchups coming soon - stay tuned!
   {
     apiGameId: 353446,
     eventName: "Milwaukee Bucks vs Toronto Raptors",
@@ -110,7 +110,7 @@ const realBasketballGames = [
     description: "NBA Regular Season 2023 - Season 2023"
   },
   
-  // More completed games for history
+  // More historic moments from past games
   {
     apiGameId: 353450,
     eventName: "Memphis Grizzlies vs San Antonio Spurs",
@@ -140,14 +140,14 @@ const seedDatabase = async () => {
     await mongoose.connect(MONGO_URL);
     console.log('✅ Connected to MongoDB');
 
-    // Clear existing events
+    // Clean slate - wipe out old events
     await Event.deleteMany({});
     console.log('🗑️ Cleared existing events');
 
     const systemUserId = new mongoose.Types.ObjectId();
     let totalEvents = 0;
 
-    // ===== BASKETBALL GAMES =====
+    // 🏀 ===== Let's load up some basketball games =====
     console.log('\n🏀 Processing Basketball Games...');
     
     const basketballEvents = realBasketballGames.map(game => {
@@ -189,10 +189,10 @@ const seedDatabase = async () => {
     console.log(`✅ Basketball: ${insertedBasketball.length} events created`);
     totalEvents += insertedBasketball.length;
 
-    // ===== FOOTBALL GAMES FROM RAPIDAPI =====
+    // ⚽ ===== Time for some football action =====
     console.log('\n⚽ Fetching Football Games from RapidAPI...');
     
-    // Real football games - using mock data as RapidAPI free tier has limits
+    // Football games - we're using realistic data (API limits, you know!)
     const realFootballGames = [
       {
         apiGameId: 1208021,
@@ -314,7 +314,7 @@ const seedDatabase = async () => {
       totalEvents += insertedFootball.length;
     }
 
-    // Summary
+    // All done! Here's what we loaded
     console.log('\n' + '='.repeat(50));
     console.log('✅ SEEDING COMPLETE!');
     console.log(`📊 Total events created: ${totalEvents}`);

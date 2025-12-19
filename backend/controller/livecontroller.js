@@ -11,28 +11,28 @@ const config = {
     }
 };
 
-// Fetch live basketball games from API and sync to MongoDB
+// Time to grab fresh basketball games from the API and sync them up!
 const syncLiveGames = async (req, res) => {
     try {
-        // Get live games from API
+        // Pull the latest games - action is happening right now!
         const response = await axios.get(`${API_BASE_URL}/games?live=all`, config);
         const games = response.data.response;
 
         console.log(`Found ${games.length} live games`);
 
-        // Create or update events in MongoDB
+        // Store these games in the database - make it official!
         const createdEvents = [];
 
         for (const game of games) {
             try {
-                // Check if event already exists
+                // Do we already have this game in the database?
                 let event = await Event.findOne({
                     eventName: `${game.teams.home.name} vs ${game.teams.away.name}`,
                     sport: 'basketball'
                 });
 
                 if (!event) {
-                    // Create new event
+                    // Brand new game - let's add it to the collection!
                     event = new Event({
                         eventName: `${game.teams.home.name} vs ${game.teams.away.name}`,
                         sport: 'basketball',
@@ -62,7 +62,7 @@ const syncLiveGames = async (req, res) => {
                     await event.save();
                     createdEvents.push(event);
                 } else {
-                    // Update existing event with live scores
+                    // Update the scores - the game is on!
                     event.team1.score = game.scores.home;
                     event.team2.score = game.scores.away;
                     event.status = 'live';
@@ -86,7 +86,7 @@ const syncLiveGames = async (req, res) => {
     }
 };
 
-// Get upcoming games from API
+// What exciting matchups are coming up? Let's find out!
 const getUpcomingGames = async (req, res) => {
     try {
         const response = await axios.get(`${API_BASE_URL}/games?live=upcoming`, config);
@@ -102,7 +102,7 @@ const getUpcomingGames = async (req, res) => {
     }
 };
 
-// Get game statistics
+// Let's dig into the nitty-gritty stats of the game
 const getGameStats = async (req, res) => {
     try {
         const { gameId } = req.query;

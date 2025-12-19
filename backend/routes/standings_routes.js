@@ -2,18 +2,18 @@ const express = require('express');
 const router = express.Router();
 const Event = require('../models/event');
 
-// Get league standings based on events
+// Build the league standings from all the event data
 router.get('/:sport', async (req, res) => {
     try {
         const { sport } = req.params;
         
-        // Get all completed events for the sport
+        // Grab all the finished games for this sport
         const events = await Event.find({
             sport: sport,
             status: 'completed'
         }).sort({ startTime: -1 });
 
-        // Calculate standings
+        // Time to crunch the numbers and build the rankings
         const standings = {};
 
         events.forEach(event => {
@@ -22,7 +22,7 @@ router.get('/:sport', async (req, res) => {
             const score1 = event.team1.score;
             const score2 = event.team2.score;
 
-            // Initialize teams if not exists
+            // Add this team to the standings if it's new
             if (!standings[team1]) {
                 standings[team1] = { 
                     name: team1, 
@@ -48,7 +48,7 @@ router.get('/:sport', async (req, res) => {
                 };
             }
 
-            // Update stats
+                // Update the team stats - wins, losses, goals
             standings[team1].played++;
             standings[team2].played++;
             standings[team1].pointsFor += score1;
@@ -72,7 +72,7 @@ router.get('/:sport', async (req, res) => {
             }
         });
 
-        // Convert to array and sort by points
+        // Sort all teams by points - who's on top?
         const standingsArray = Object.values(standings)
             .sort((a, b) => {
                 if (b.points !== a.points) return b.points - a.points;

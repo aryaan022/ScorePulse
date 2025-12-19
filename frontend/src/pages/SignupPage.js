@@ -19,7 +19,7 @@ const SignupPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validation
+    // Check that all fields are filled correctly
     if (!userName || !email || !password || !confirmPassword) {
       toast.error('Please fill in all fields');
       return;

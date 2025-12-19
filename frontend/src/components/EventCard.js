@@ -5,6 +5,11 @@ import { toast } from 'react-toastify';
 import { eventAPI } from '../services/api';
 
 const EventCard = ({ event, onFollowChange }) => {
+  // Safety check for null events
+  if (!event) {
+    return null;
+  }
+
   const navigate = useNavigate();
   const [isFollowing, setIsFollowing] = useState(false);
   const [loading, setLoading] = useState(false);

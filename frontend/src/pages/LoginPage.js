@@ -16,7 +16,7 @@ const LoginPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validation
+    // Make sure everything looks good before submitting
     if (!email || !password) {
       toast.error('Please fill in all fields');
       return;

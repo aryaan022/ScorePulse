@@ -6,7 +6,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { initSocket } from './services/socket';
 
-// Pages
+// Import all our app pages
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import Dashboard from './pages/Dashboard';
@@ -15,7 +15,7 @@ import SearchPage from './pages/SearchPage';
 import StandingsPage from './pages/StandingsPage';
 import NotFound from './pages/NotFound';
 
-// Protected Route Component
+// Keep unauthorized users out - only logged-in folks allowed!
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
 
@@ -32,7 +32,7 @@ const ProtectedRoute = ({ children }) => {
   return isAuthenticated ? children : <Navigate to="/login" />;
 };
 
-// Main App Component
+// This is where all the magic happens - the main ScorePulse app!
 const AppContent = () => {
   const { isAuthenticated } = useAuth();
 

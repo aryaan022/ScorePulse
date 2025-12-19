@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const Event = require('../models/event');
 
-// Advanced search
+// Let users search for events with powerful filters
 router.get('/', async (req, res) => {
     try {
         const { 
@@ -16,7 +16,7 @@ router.get('/', async (req, res) => {
 
         let query = {};
 
-        // Text search across event name, teams, venue
+        // Search through event names, teams, and venues
         if (search) {
             query.$or = [
                 { eventName: { $regex: search, $options: 'i' } },
@@ -27,16 +27,16 @@ router.get('/', async (req, res) => {
             ];
         }
 
-        // Filter by sport
+        // Filter by sport type if specified
         if (sport) query.sport = sport;
 
-        // Filter by status (upcoming, live, completed)
+        // Filter by event status - what's happening now?
         if (status) query.status = status;
 
-        // Pagination
+        // Break results into pages for easy browsing
         const skip = (parseInt(page) - 1) * parseInt(limit);
 
-        // Execute query
+        // Run the search and fetch the results
         const events = await Event.find(query)
             .sort(sort)
             .skip(skip)
@@ -59,7 +59,7 @@ router.get('/', async (req, res) => {
     }
 });
 
-// Get unique sports
+// What sports are being tracked?
 router.get('/sports/all', async (req, res) => {
     try {
         const sports = await Event.distinct('sport');
@@ -69,7 +69,7 @@ router.get('/sports/all', async (req, res) => {
     }
 });
 
-// Get unique teams
+// Show all the teams we're following
 router.get('/teams/all', async (req, res) => {
     try {
         const teams = await Event.aggregate([

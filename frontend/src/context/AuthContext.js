@@ -8,7 +8,7 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem('token'));
 
   useEffect(() => {
-    // Check if user is already logged in
+    // Is someone already logged in? Let's check!
     const storedToken = localStorage.getItem('token');
     const storedUser = localStorage.getItem('user');
     

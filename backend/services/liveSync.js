@@ -13,21 +13,21 @@ const config = {
 
 let syncInterval = null;
 
-// Function to sync live games from API to MongoDB
+// This beauty keeps our game data fresh from the source
 const syncLiveGamesFromAPI = async () => {
     try {
-        console.log('🔄 Syncing live games from Basketball API...');
+        console.log('🔄 Checking for fresh games from the Basketball API...');
 
-        // Get live games from API
+        // Fetch the live action from the API
         const response = await axios.get(`${API_BASE_URL}games?live=all`, config);
         const games = response.data.response || [];
 
         if (games.length === 0) {
-            console.log('📭 No live games found');
+            console.log('📭 No live games at the moment - quiet time!');
             return;
         }
 
-        console.log(`✅ Found ${games.length} live games`);
+console.log(`✅ Awesome! Found ${games.length} live games`);
 
         for (const game of games) {
             try {
@@ -81,7 +81,7 @@ const syncLiveGamesFromAPI = async () => {
                         event.status = 'live';
                         event.updatedAt = new Date();
 
-                        // Add to history if score changed
+                        // Someone scored! Record this moment
                         event.eventHistory.push({
                             timestamp: new Date(),
                             action: 'Score Update',
@@ -104,17 +104,17 @@ const syncLiveGamesFromAPI = async () => {
     }
 };
 
-// Function to sync upcoming and completed games from API to MongoDB
+// Fetch the full lineup of upcoming and completed games
 const syncUpcomingGamesFromAPI = async () => {
     try {
         console.log('📅 Syncing upcoming and completed games from Basketball API...');
 
-        // Popular NBA teams to fetch games for
+        // Here are the teams we're tracking
         const teams = [161, 162, 163, 164, 165, 166, 167, 168, 169, 170];
         const allGames = [];
         const gameIds = new Set(); // To avoid duplicates
 
-        // Fetch games from multiple seasons and teams
+        // Grab games across different seasons and matchups
         const seasons = [2023, 2022, 2021];
 
         for (const season of seasons) {
@@ -123,7 +123,7 @@ const syncUpcomingGamesFromAPI = async () => {
                     const response = await axios.get(`${API_BASE_URL}games?season=${season}&team=${teamId}`, config);
                     const games = response.data.response || [];
                     
-                    // Only add unique games (by game ID)
+                    // Skip duplicates - we only want unique games
                     for (const game of games) {
                         if (!gameIds.has(game.id)) {
                             gameIds.add(game.id);
@@ -135,7 +135,7 @@ const syncUpcomingGamesFromAPI = async () => {
                         console.log(`✅ Fetched ${games.length} games for team ${teamId}, season ${season}`);
                     }
                 } catch (error) {
-                    // Silent fail for rate limiting
+                    // Hit rate limit - no worries, we'll try again later
                 }
             }
         }
@@ -153,7 +153,7 @@ const syncUpcomingGamesFromAPI = async () => {
                 const gameDate = new Date(game.date);
                 const now = new Date();
                 
-                // Determine status
+                // Figure out if this game is upcoming, live, or done
                 let eventStatus = 'upcoming';
                 if (game.status === 'Finished') {
                     eventStatus = 'completed';
@@ -165,7 +165,7 @@ const syncUpcomingGamesFromAPI = async () => {
                     eventStatus = 'upcoming';
                 }
                 
-                // Check if event already exists by game API ID to avoid duplicates
+                // Make sure we don't have this game already
                 let event = await Event.findOne({
                     'apiGameId': game.id,
                     sport: 'basketball'
@@ -175,7 +175,7 @@ const syncUpcomingGamesFromAPI = async () => {
                     // Create new event
                     const eventHistory = [];
                     
-                    // If game is completed, add final score to history
+                    // Game's over - mark it in history with the final score
                     if (eventStatus === 'completed') {
                         eventHistory.push({
                             timestamp: gameDate,
@@ -214,7 +214,7 @@ const syncUpcomingGamesFromAPI = async () => {
                     await event.save();
                     console.log(`✅ Created ${eventStatus} event: ${eventName}`);
                 } else {
-                    // Update existing event if status or scores changed
+                    // Keep things fresh - update if anything changed
                     const homeScore = game.scores.home?.total || game.scores.home || 0;
                     const awayScore = game.scores.away?.total || game.scores.away || 0;
                     
@@ -237,14 +237,14 @@ const syncUpcomingGamesFromAPI = async () => {
     }
 };
 
-// Start auto-sync on server startup
+// Let's kick off the continuous syncing when the server wakes up
 const startLiveSync = () => {
     console.log('🚀 Starting live game sync service...');
 
-    // Try to sync live games to catch real-time updates
+    // First grab the live games right away
     syncLiveGamesFromAPI();
 
-    // Then sync live games every 30 seconds for live updates
+    // Then keep refreshing every 30 seconds to stay in the action
     syncInterval = setInterval(() => {
         syncLiveGamesFromAPI();
     }, 30000); // 30 seconds

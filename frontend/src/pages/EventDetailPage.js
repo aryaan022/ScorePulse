@@ -30,7 +30,7 @@ const EventDetailPage = () => {
     checkFollowStatus();
     joinEvent(eventId);
 
-    // WebSocket listeners
+    // Listen for live updates from the server
     const handleScoreUpdate = (data) => {
       setEvent(prev => ({
         ...prev,

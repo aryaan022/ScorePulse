@@ -2,7 +2,7 @@ const Event = require('../models/event');
 const FollowedEvent = require('../models/followedEvent');
 const User = require('../models/user');
 
-// Create a new event
+// Let's create a brand new event - time to add some action!
 const createEvent = async (req, res) => {
     try {
         const { eventName, sport, team1, team2, startTime, venue, description } = req.body;
@@ -21,7 +21,7 @@ const createEvent = async (req, res) => {
 
         const savedEvent = await event.save();
 
-        // Broadcast new event to all connected clients
+        // Shout it from the rooftops! Tell everyone about this new event
         const io = req.app.get('io');
         io.emit('new_event', savedEvent);
 
@@ -35,7 +35,7 @@ const createEvent = async (req, res) => {
     }
 };
 
-// Get all events
+// Time to fetch all the exciting events happening
 const getAllEvents = async (req, res) => {
     try {
         const { status, sport } = req.query;
@@ -58,7 +58,7 @@ const getAllEvents = async (req, res) => {
     }
 };
 
-// Get event by ID
+// Zoom in and grab the details for a specific event
 const getEventById = async (req, res) => {
     try {
         const { eventId } = req.params;
@@ -80,7 +80,7 @@ const getEventById = async (req, res) => {
     }
 };
 
-// Update event score
+// Someone scored! Let's update the scoreboard real quick
 const updateScore = async (req, res) => {
     try {
         const { eventId } = req.params;
@@ -98,7 +98,7 @@ const updateScore = async (req, res) => {
             event.team2.score += points;
         }
 
-        // Add to event history
+        // Save this moment in history - gotta keep track of the action!
         event.eventHistory.push({
             timestamp: new Date(),
             action,
@@ -109,7 +109,7 @@ const updateScore = async (req, res) => {
         event.updatedAt = new Date();
         const updatedEvent = await event.save();
 
-        // Broadcast score update via WebSocket
+        // Blast the updated score to everyone watching - they'll love it!
         const io = req.app.get('io');
         io.to(`event_${eventId}`).emit('score_update', {
             eventId,
@@ -128,7 +128,7 @@ const updateScore = async (req, res) => {
     }
 };
 
-// Update event status
+// The event status is changing - let's keep it fresh and current
 const updateEventStatus = async (req, res) => {
     try {
         const { eventId } = req.params;
@@ -144,7 +144,7 @@ const updateEventStatus = async (req, res) => {
             return res.status(404).json({ error: "Event not found" });
         }
 
-        // Broadcast status update
+        // Let everyone know what's happening with this event
         const io = req.app.get('io');
         io.to(`event_${eventId}`).emit('event_status_update', {
             eventId,
@@ -161,7 +161,7 @@ const updateEventStatus = async (req, res) => {
     }
 };
 
-// Add event history/commentary
+// Every great moment needs a story - let's write it down!
 const addEventHistory = async (req, res) => {
     try {
         const { eventId } = req.params;
@@ -182,7 +182,7 @@ const addEventHistory = async (req, res) => {
 
         const updatedEvent = await event.save();
 
-        // Broadcast history update
+        // Share this exciting moment with all the fans watching!
         const io = req.app.get('io');
         io.to(`event_${eventId}`).emit('event_history_update', {
             eventId,
@@ -199,19 +199,19 @@ const addEventHistory = async (req, res) => {
     }
 };
 
-// Follow an event
+// User wants to follow an event - let's add them to the fan club!
 const followEvent = async (req, res) => {
     try {
         const { eventId } = req.params;
         const userId = req.user.userId;
 
-        // Check if event exists
+        // First, make sure this event is real
         const event = await Event.findById(eventId);
         if (!event) {
             return res.status(404).json({ error: "Event not found" });
         }
 
-        // Check if already following
+        // Make sure they're not already a fan
         const existingFollow = await FollowedEvent.findOne({ userId, eventId });
         if (existingFollow) {
             return res.status(400).json({ error: "Already following this event" });
@@ -245,7 +245,7 @@ const followEvent = async (req, res) => {
     }
 };
 
-// Unfollow an event
+// Time to say goodbye - user's leaving the fan club
 const unfollowEvent = async (req, res) => {
     try {
         const { eventId } = req.params;
@@ -280,7 +280,7 @@ const unfollowEvent = async (req, res) => {
     }
 };
 
-// Get user's followed events
+// Let's find all the events this user is keeping an eye on
 const getUserFollowedEvents = async (req, res) => {
     try {
         const userId = req.user.userId;
@@ -289,7 +289,10 @@ const getUserFollowedEvents = async (req, res) => {
             .populate('eventId')
             .sort({ followedAt: -1 });
 
-        const events = followedEvents.map(fe => fe.eventId);
+        // Filter out null events (in case events were deleted)
+        const events = followedEvents
+            .map(fe => fe.eventId)
+            .filter(event => event !== null);
 
         res.status(200).json({
             message: "Followed events fetched successfully",
@@ -301,7 +304,7 @@ const getUserFollowedEvents = async (req, res) => {
     }
 };
 
-// Check if user is following an event
+// Is this user already part of this event's fan club?
 const isFollowingEvent = async (req, res) => {
     try {
         const { eventId } = req.params;
